@@ -67,6 +67,14 @@ Inspect / Report / Approve · written findings first · you approve every change
 
 There is also a **$149** option that pairs cleanup with AI setup and a written change log — still no unsupervised AI agent control of your PC.
 
+## Draft answer pages (unpublished review only)
+
+These HTML source files are unpublished drafts for review only; they are not live service pages.
+
+- [What does PC cleanup cover?](drafts/cleanup-coverage.html)
+- [Will anything be deleted or disabled without approval?](drafts/approval-before-changes.html)
+- [Is this malware removal or hardware repair?](drafts/scope-exclusions.html)
+
 ## License
 
 This checklist is free to copy, adapt, and share.
