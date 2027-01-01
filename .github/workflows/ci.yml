@@ -1,0 +1,36 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check local file links and JSON-LD
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, subprocess, sys
+          bad = []
+          for f in subprocess.check_output(['git', 'ls-files'], text=True).splitlines():
+              if not f.endswith(('.md', '.html', '.txt')):
+                  continue
+              s = pathlib.Path(f).read_text(encoding='utf-8-sig', errors='replace')
+              for m in re.finditer(r'\]\(([^)\s]+)\)|(?:href|src)="([^"]+)"|`([\w./\\-]+\.(?:md|html|csv|pdf|png|json|ps1|txt))`', s):
+                  target = m[1] or m[2] or m[3]
+                  if re.match(r'[a-z]+:|#', target):
+                      continue
+                  path = target.split('#')[0].replace('\\', '/')
+                  if not (pathlib.Path(f).parent / path).exists() and not pathlib.Path(path).exists():
+                      bad.append(f'{f}: missing {target}')
+              for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', s, re.S):
+                  try:
+                      json.loads(block)
+                  except ValueError as error:
+                      bad.append(f'{f}: invalid JSON-LD ({error})')
+          print('\n'.join(bad) or 'links and JSON-LD OK')
+          sys.exit(1 if bad else 0)
+          PY
